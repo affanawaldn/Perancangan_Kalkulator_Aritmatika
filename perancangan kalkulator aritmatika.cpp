@@ -34,7 +34,7 @@ int main() {
         cout << "Pilih menu (1-5): ";
         cin >> pilihan;
 
-        cout << "Masukkan bilangan pertama: "; cin >> a;
+        cout << "Masukkan bilangan pertam: "; cin >> a;
         cout << "Masukkan bilangan kedua: ";  cin >> b;
 
         switch (pilihan) {
