@@ -2,10 +2,11 @@
 #include <cmath>
 #include <cstdlib>
 #include <windows.h> // efek tulisan dan warna
+#include <sstream>
 using namespace std;
 
-// === buat efek ketikan ===
-void ketik(const string &text, int delay = 40) {
+// === efek ketikan ===
+void ketik(const string &text, int delay = 20) {
     for (char c : text) {
         cout << c << flush;
         Sleep(delay);
@@ -13,25 +14,48 @@ void ketik(const string &text, int delay = 40) {
     cout << endl;
 }
 
-// === buat pause ===
+// === pause ===
 void tekanenter() {
     cout << "Tekan Enter untuk melanjutkan... ";
-    cin.ignore(); // membersihkan buffer input
-    cin.get();    // menunggu user menekan Enter
+    cin.ignore();
+    cin.get();
 }
 
-
-// === buat kasih warna ===
+// === warna ===
 void warna(int kode) {
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), kode);
 }
 
-// === buat cek apkh bilangan integer ===
+// === cek bilangan bulat ===
 bool isInteger(double x) {
     return floor(x) == x;
 }
 
-// === menampilkan jenis bilangan ===
+// === parsing input pecahan (misal "3/4") ===
+double parseInput(string input) {
+    if (input.find('/') != string::npos) {
+        double pembilang, penyebut;
+        char slash;
+        stringstream ss(input);
+        ss >> pembilang >> slash >> penyebut;
+        if (penyebut == 0) {
+            warna(12);
+            cout << "Error: Penyebut tidak boleh 0!\n";
+            warna(7);
+            return NAN;
+        }
+        return pembilang / penyebut;
+    } else {
+        return stod(input);
+    }
+}
+
+// === batas nilai ===
+bool inLimit(double x, double limit = 1e6) {
+    return fabs(x) <= limit;
+}
+
+// === tampilkan jenis bilangan ===
 void jenisBilangan(double x) {
     warna(11);
     cout << "\n=== Jenis Bilangan ===\n";
@@ -58,28 +82,42 @@ void jenisBilangan(double x) {
     cout << jenis << endl;
 }
 
-
-// === tampilan awal ===
+// === tampilan awal / pembuka ===
 void tampilanAwal() {
     system("cls");
-    warna(11);
+    warna (3);
     cout << "======================================================\n";
-    cout << "    SELAMAT DATANG DI KALKULATOR ARITMATIKA  \n";
+    cout << "    SELAMAT DATANG DI APLIKASI KALKULATOR ARITMATIKA  \n";
     cout << "======================================================\n";
-    warna(7);
     cout << "Program ini dibuat untuk membantu Anda\n";
     cout << "melakukan operasi aritmatika sederhana seperti:\n";
     cout << "Pertambahan, Pengurangan, Perkalian, Pembagian, Modulus,\n";
     cout << "dan menampilkan Jenis Bilangannya.\n";
     cout << "------------------------------------------------------\n";
-    tekanenter();
+    cout << "Tekan tombol apapun untuk melanjutkan...\n";
+    system("pause");
     system("cls");
 }
 
-// === Program utama ===
+// === halaman keluar (baru) ===
+void halamanKeluar() {
+    system("cls");
+    warna(10);
+    ketik("\nTerima kasih sudah menggunakan Kalkulator Kelompok 8 ><");
+    ketik("Semoga harimu menyenangkan dan penuh semangat!");
+    warna(11);
+    cout << "\n----------------------------------------------\n";
+    warna(7);
+    tekanenter();
+    exit(0);
+}
+
+// === program utama ===
 int main() {
     int pilihan;
     double a, b, hasil;
+    string sa, sb;
+    const double LIMIT = 1e12;
     char ulang;
 
     while (true) { // agar bisa restart dari awal
@@ -91,16 +129,35 @@ int main() {
             cout << "=== KALKULATOR ARITMATIKA SEDERHANA ===\n";
             cout << "=======================================\n";
             warna(7);
+            cout << "0. Keluar\n";
             cout << "1. Pertambahan\n";
             cout << "2. Pengurangan\n";
             cout << "3. Perkalian\n";
             cout << "4. Pembagian\n";
             cout << "5. Modulus\n";
-            cout << "Pilih menu (1-5): ";
+            cout << "Pilih menu (0-5): ";
             cin >> pilihan;
 
-            cout << "Masukkan bilangan pertama: "; cin >> a;
-            cout << "Masukkan bilangan kedua: ";  cin >> b;
+            if (pilihan == 0) halamanKeluar();
+
+            cout << "Masukkan bilangan pertama: ";
+            cin >> sa;
+            cout << "Masukkan bilangan kedua: ";
+            cin >> sb;
+
+            a = parseInput(sa);
+            b = parseInput(sb);
+
+            if (isnan(a) || isnan(b)) continue;
+
+            if (!inLimit(a, LIMIT) || !inLimit(b, LIMIT)) {
+                warna(12);
+                cout << "Error: Nilai melebihi batas ±" << LIMIT << "!\n";
+                warna(7);
+                tekanenter();
+                system("cls");
+                continue;
+            }
 
             switch (pilihan) {
                 case 1:
@@ -152,7 +209,6 @@ int main() {
                     continue;
             }
 
-            // Menampilkan hasil dan jenis bilangan
             cout << "\nHasil = ";
             if (isInteger(hasil))
                 cout << (long long)hasil << endl;
@@ -161,23 +217,37 @@ int main() {
 
             jenisBilangan(hasil);
 
-            // Tanya ulang
-            cout << "\nApakah ingin menghitung lagi? (ya/ga): ";
-            cin >> ulang;
+            // tampilkan limit
+            warna(11);
+            cout << "\n(Batas nilai maksimum: ±" << LIMIT << ")\n";
+            warna(7);
 
-            if (ulang == 'y' || ulang == 'Y') {
+            // menu akhir
+            cout << "\nApa yang ingin Anda lakukan selanjutnya?\n";
+            cout << "1. Hitung lagi\n";
+            cout << "2. Kembali ke menu utama\n";
+            cout << "3. Keluar dari program\n";
+            cout << "Pilih (1-3): ";
+            int lanjut;
+            cin >> lanjut;
+
+            if (lanjut == 1) {
                 system("cls");
-            } else if (ulang == 'n' || ulang == 'N') {
+                continue;
+            } else if (lanjut == 2) {
                 system("cls");
-                warna(10);
-                ketik("Terima kasih sudah menggunakan kalkulator kelompok 8 ><");
-                ketik("Kembali ke menu utama... :D ");
+                break;
+            } else if (lanjut == 3) {
+                halamanKeluar();
+            } else {
+                warna(12);
+                cout << "Pilihan tidak dikenal, kembali ke menu utama.\n";
                 warna(7);
-                tekanenter();
-                break; // keluar dari loop kalkulator, tapi tidak keluar dari program
+                system("cls");
+                break;
             }
 
-        } while (ulang == 'y' || ulang == 'Y');
+        } while (true);
     }
 
     return 0;
