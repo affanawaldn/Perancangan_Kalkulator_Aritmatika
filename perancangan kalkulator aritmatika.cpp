@@ -4,7 +4,7 @@
 #include <windows.h> // efek tulisan dan warna
 using namespace std;
 
-// === untuk efek ketikan ===
+// === buat efek ketikan ===
 void ketik(const string &text, int delay = 40) {
     for (char c : text) {
         cout << c << flush;
@@ -13,47 +13,58 @@ void ketik(const string &text, int delay = 40) {
     cout << endl;
 }
 
-// === untuk warna ===
+// === buat pause ===
+void tekanenter() {
+    cout << "Tekan Enter untuk melanjutkan... ";
+    cin.ignore(); // membersihkan buffer input
+    cin.get();    // menunggu user menekan Enter
+}
+
+
+// === buat kasih warna ===
 void warna(int kode) {
     SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), kode);
 }
 
-// === untuk mengecek apakah bilangan integer ===
+// === buat cek apkh bilangan integer ===
 bool isInteger(double x) {
     return floor(x) == x;
 }
 
-// === untuk menampilkan jenis bilangan ===
+// === menampilkan jenis bilangan ===
 void jenisBilangan(double x) {
     warna(11);
     cout << "\n=== Jenis Bilangan ===\n";
     warna(7);
 
+    string jenis = "";
+
     if (isInteger(x)) {
         long long n = (long long)x;
-        cout << "- Bilangan Bulat\n";
-        if (n >= 0) cout << "- Bilangan Cacah\n";
-        if (n > 0) cout << "- Bilangan Asli\n";
-        if (n % 2 == 0) cout << "- Bilangan Genap\n";
-        else cout << "- Bilangan Ganjil\n";
-        cout << "- Bilangan Rasional\n";
+        jenis += "Bilangan Bulat, ";
+        if (n >= 0) jenis += "Bilangan Cacah, ";
+        if (n > 0) jenis += "Bilangan Asli, ";
+        if (n % 2 == 0) jenis += "Bilangan Genap, ";
+        else jenis += "Bilangan Ganjil, ";
+        jenis += "Bilangan Rasional, ";
     } else {
-        cout << "- Bilangan Desimal\n";
-        cout << "- Bilangan Pecahan\n";
-        cout << "- Bilangan Rasional (Desimal terbatas)\n";
+        jenis += "Bilangan Desimal, Bilangan Pecahan, Bilangan Rasional (Desimal terbatas), ";
     }
 
-    if (x > 0) cout << "- Bilangan Positif\n";
-    else if (x < 0) cout << "- Bilangan Negatif\n";
-    else cout << "- Nol\n";
+    if (x > 0) jenis += "Bilangan Positif";
+    else if (x < 0) jenis += "Bilangan Negatif";
+    else jenis += "Nol";
+
+    cout << jenis << endl;
 }
 
-// === tampilan awal / pembuka ===
+
+// === tampilan awal ===
 void tampilanAwal() {
     system("cls");
-    warna(10);
+    warna(11);
     cout << "======================================================\n";
-    cout << "    SELAMAT DATANG DI APLIKASI KALKULATOR ARITMATIKA  \n";
+    cout << "    SELAMAT DATANG DI KALKULATOR ARITMATIKA  \n";
     cout << "======================================================\n";
     warna(7);
     cout << "Program ini dibuat untuk membantu Anda\n";
@@ -61,8 +72,7 @@ void tampilanAwal() {
     cout << "Pertambahan, Pengurangan, Perkalian, Pembagian, Modulus,\n";
     cout << "dan menampilkan Jenis Bilangannya.\n";
     cout << "------------------------------------------------------\n";
-    cout << "Tekan tombol apapun untuk melanjutkan...\n";
-    system("pause");
+    tekanenter();
     system("cls");
 }
 
@@ -152,7 +162,7 @@ int main() {
             jenisBilangan(hasil);
 
             // Tanya ulang
-            cout << "\nApakah ingin menghitung lagi? (y/n): ";
+            cout << "\nApakah ingin menghitung lagi? (ya/ga): ";
             cin >> ulang;
 
             if (ulang == 'y' || ulang == 'Y') {
@@ -160,10 +170,10 @@ int main() {
             } else if (ulang == 'n' || ulang == 'N') {
                 system("cls");
                 warna(10);
-                ketik("Terima kasih sudah menggunakan kalkulator ini...");
-                ketik("Kembali ke menu utama...");
+                ketik("Terima kasih sudah menggunakan kalkulator kelompok 8 ><");
+                ketik("Kembali ke menu utama... :D ");
                 warna(7);
-                system("pause");
+                tekanenter();
                 break; // keluar dari loop kalkulator, tapi tidak keluar dari program
             }
 
